@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trackbound.io/schemas/trackbound-zip/osm-sidecar.schema.json",
+  "title": "osm/<gpx name>.json",
+  "description": "OSM data of a track that GPX can't carry. Written by Trackbound only; other writers leave it out (the track's OSM data is loaded again after the import).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "line"],
+  "properties": {
+    "version": { "const": 1 },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_width_mm": { "type": "number" },
+        "max_height_mm": { "type": "number" },
+        "max_length_mm": { "type": "number" },
+        "max_weight_kg": { "type": "number" },
+        "surface_stats": { "$ref": "#/$defs/kmByKey" },
+        "tracktype_stats": { "$ref": "#/$defs/kmByKey" },
+        "surface_segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["startKm", "endKm", "surface"],
+            "properties": {
+              "startKm": { "type": "number" },
+              "endKm": { "type": "number" },
+              "surface": { "type": "string" },
+              "tracktype": { "type": "string" },
+              "smoothness": { "type": "string" },
+              "ruts": { "type": "string" },
+              "obstacle": { "type": "string" },
+              "ts": { "type": "string" }
+            }
+          }
+        },
+        "way_segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["startKm", "endKm"],
+            "properties": {
+              "startKm": { "type": "number" },
+              "endKm": { "type": "number" },
+              "name": { "type": "string" },
+              "ref": { "type": "string" },
+              "highway": { "type": "string" },
+              "passingPlaces": { "type": "boolean" },
+              "lanes": { "type": "number" },
+              "widthM": { "type": "number" },
+              "ban": { "$ref": "#/$defs/banKind" },
+              "ts": { "type": "string" },
+              "structure": { "enum": ["bridge", "tunnel"] },
+              "ban_open": { "type": "boolean" },
+              "osm_ref": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "is_osm_fetched": { "type": "boolean" },
+    "osm_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from_km", "to_km"],
+        "properties": {
+          "from_km": { "type": "number" },
+          "to_km": { "type": "number" },
+          "reason": { "enum": ["failed", "uncovered"] }
+        }
+      }
+    },
+    "osm_checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "kind", "at"],
+        "properties": {
+          "ref": { "type": "string" },
+          "kind": { "$ref": "#/$defs/banKind" },
+          "at": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "osm_hidden": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "title", "at"],
+        "properties": {
+          "key": { "type": "string" },
+          "title": { "type": "string" },
+          "at": { "type": "string" }
+        }
+      }
+    },
+    "walk_from_km": { "type": "number" },
+    "walk_to_km": { "type": "number" },
+    "start_location_name": { "type": "string" },
+    "end_location_name": { "type": "string" }
+  },
+  "$defs": {
+    "kmByKey": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "banKind": { "enum": ["path", "access"] }
+  }
+}

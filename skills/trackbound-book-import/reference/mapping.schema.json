@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mapping.json",
+  "description": "How the EPUB becomes a Trackbound guidebook - structure only; every text is a reference into the book (reference/mapping-guide.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "book": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/text"
+        },
+        "author": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "isbn": {
+          "type": "string"
+        },
+        "edition_year": {
+          "type": "integer"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$"
+        },
+        "country": {
+          "type": "string"
+        },
+        "countries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "route_term": {
+          "enum": ["ROUTE", "TOUR", "ETAPPE"]
+        },
+        "image_copyright": {
+          "type": "string"
+        },
+        "cover": {
+          "type": ["string", "null"],
+          "description": "an image id, 'epub:cover', or null"
+        },
+        "imprint": {
+          "$ref": "#/$defs/blocks"
+        },
+        "vehicle_categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "maxLengthMm": {
+                "type": "number"
+              },
+              "maxWidthMm": {
+                "type": "number"
+              },
+              "maxHeightMm": {
+                "type": "number"
+              },
+              "maxWeightKg": {
+                "type": "number"
+              },
+              "trailer": {
+                "type": "boolean"
+              },
+              "requires4wd": {
+                "type": "boolean"
+              },
+              "minClearanceMm": {
+                "type": "number"
+              }
+            },
+            "required": ["id", "label"]
+          }
+        },
+        "price_eur": {
+          "type": ["number", "null"]
+        },
+        "free": {
+          "type": "boolean"
+        },
+        "sample_entries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bold_blocks_are_headings": {
+          "type": "boolean",
+          "description": "a block that is bold as a whole (and short) becomes a heading; default true"
+        },
+        "headings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blockId"
+          },
+          "description": "blocks that are headings although not bold"
+        },
+        "not_headings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blockId"
+          },
+          "description": "bold blocks that are no heading (a signature, an emphasis)"
+        },
+        "catalog": {
+          "type": ["string", "null"],
+          "description": "landscape catalog image: an image id"
+        },
+        "metadata_blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blockId"
+          },
+          "description": "blocks whose content is in typed book values (edition line, ISBN, publisher address) - they count as taken over"
+        }
+      },
+      "required": ["title"]
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "skip": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "$ref": "#/$defs/range"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": ["range", "reason"]
+      }
+    },
+    "unused_tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": ["file", "reason"]
+      }
+    },
+    "skip_images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["image", "reason"],
+        "properties": {
+          "image": {
+            "$ref": "#/$defs/imageId"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": ["book", "entries"],
+  "$defs": {
+    "blockId": {
+      "type": "string",
+      "pattern": "^c\\d+\\.b\\d+$",
+      "description": "a block of inventory.md / blocks/<chapter>.json"
+    },
+    "imageId": {
+      "type": "string",
+      "pattern": "^c\\d+\\.i\\d+$"
+    },
+    "range": {
+      "type": "string",
+      "pattern": "^c\\d+(\\.b\\d+(-(c\\d+\\.)?b\\d+)?)?(\\+marked)?$",
+      "description": "'c21' (whole chapter), 'c21.b5' (one block) or 'c21.b18-b23' / 'c21.b18-c22.b3' (from-to, both included); '+marked' at the end also takes blocks marked on-image, tiny or hidden"
+    },
+    "text": {
+      "description": "book text: a block id (the whole block) or {from, text} - a part of that block, copied exactly",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/blockId"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/blockId"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": ["from", "text"]
+        }
+      ]
+    },
+    "blocks": {
+      "description": "running text: block ranges in order",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/range"
+      }
+    },
+    "number": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "from": {
+          "$ref": "#/$defs/blockId"
+        },
+        "unit": {
+          "enum": ["h", "min", "km", "mi", "m", "ft"],
+          "description": "the unit the book printed, when it is not the format's (min for a duration, mi, ft)"
+        }
+      },
+      "required": ["value", "from"]
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "distance_total_km": {
+          "$ref": "#/$defs/number"
+        },
+        "distance_offroad_km": {
+          "$ref": "#/$defs/number"
+        },
+        "duration_estimate_hours": {
+          "$ref": "#/$defs/number"
+        },
+        "duration_estimate_max_hours": {
+          "$ref": "#/$defs/number"
+        },
+        "elevation_gain_m": {
+          "$ref": "#/$defs/number"
+        },
+        "elevation_loss_m": {
+          "$ref": "#/$defs/number"
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/blockId"
+        }
+      },
+      "required": ["label", "value", "from"]
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "from": {
+          "description": "the block with the coordinates, or 'track:start' / 'track:end'",
+          "type": "string"
+        }
+      },
+      "required": ["lat", "lng", "from"]
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/imageId"
+        },
+        "caption": {
+          "$ref": "#/$defs/text"
+        },
+        "credit": {
+          "type": "string"
+        },
+        "credit_from": {
+          "$ref": "#/$defs/blockId"
+        }
+      },
+      "required": ["image"]
+    },
+    "poi": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "waypoint": {
+          "type": "string",
+          "description": "<file>#<index> from tracks.md"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "from": {
+          "$ref": "#/$defs/blockId"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "number": {
+          "type": "integer"
+        },
+        "category": {
+          "enum": [
+            "SIGHT",
+            "NATURE",
+            "PARKING",
+            "SUPPLY",
+            "MONEY",
+            "INTERNET",
+            "CAMP",
+            "WATER",
+            "VIEWPOINT",
+            "FUEL",
+            "GASTRONOMY",
+            "HAZARD",
+            "CHURCH",
+            "MOSQUE",
+            "MUSEUM",
+            "ACCOMMODATION",
+            "WINERY",
+            "INFO",
+            "TRANSPORT",
+            "CASTLE",
+            "MEMORIAL",
+            "WATERFALL",
+            "BRIDGE",
+            "CAVE"
+          ]
+        }
+      },
+      "required": ["category"]
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "a file of tracks.md (gpx/<file>)"
+        },
+        "role": {
+          "enum": ["main", "variant", "alternative", "approach", "hike"]
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "type": "string",
+          "description": "the track's own name when the book has none: the GPX name"
+        },
+        "text": {
+          "$ref": "#/$defs/blocks"
+        },
+        "vehicle_text": {
+          "$ref": "#/$defs/text"
+        },
+        "metrics": {
+          "$ref": "#/$defs/metrics"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        },
+        "data": {
+          "$ref": "#/$defs/data"
+        }
+      },
+      "required": ["file", "role"]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "kind": {
+          "enum": ["route", "city", "area", "topic"]
+        },
+        "section": {
+          "enum": ["front", "body", "back"]
+        },
+        "display_number": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/text"
+        },
+        "summary": {
+          "$ref": "#/$defs/text"
+        },
+        "body": {
+          "$ref": "#/$defs/blocks"
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/range"
+          }
+        },
+        "tips": {
+          "$ref": "#/$defs/blocks"
+        },
+        "notice": {
+          "$ref": "#/$defs/blocks"
+        },
+        "header_image": {
+          "$ref": "#/$defs/image"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/image"
+          }
+        },
+        "vehicle_text": {
+          "$ref": "#/$defs/text"
+        },
+        "surface": {
+          "$ref": "#/$defs/text"
+        },
+        "metrics": {
+          "$ref": "#/$defs/entryMetrics"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        },
+        "start": {
+          "$ref": "#/$defs/point"
+        },
+        "end": {
+          "$ref": "#/$defs/point"
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/track"
+          }
+        },
+        "pois": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poi"
+          }
+        },
+        "data": {
+          "$ref": "#/$defs/data"
+        }
+      },
+      "required": ["id", "kind", "title"]
+    },
+    "entryMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "distance_total_km": {
+          "$ref": "#/$defs/number"
+        },
+        "distance_offroad_km": {
+          "$ref": "#/$defs/number"
+        },
+        "duration_estimate_hours": {
+          "$ref": "#/$defs/number"
+        },
+        "elevation_gain_m": {
+          "$ref": "#/$defs/number"
+        },
+        "elevation_loss_m": {
+          "$ref": "#/$defs/number"
+        }
+      },
+      "description": "an entry's figures (a range of hours goes on the main track: tracks[].metrics.duration_estimate_max_hours)"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines"],
+      "description": "tour data lines ('Label: value | Label: value') that become facts; labels in skip_labels are given as metrics/start/end/vehicle_text/surface instead",
+      "properties": {
+        "lines": {
+          "$ref": "#/$defs/blocks"
+        },
+        "skip_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

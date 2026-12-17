@@ -1,0 +1,666 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trackbound.io/schemas/trackbound-zip/guidebook.schema.json",
+  "title": "guidebook.json",
+  "description": "The book: texts, entries, points, image and GPX references (docs/trackbound-zip/FORMAT.md). null counts as missing.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "id": {
+      "type": ["string", "null"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtitle": {
+      "type": ["string", "null"]
+    },
+    "edition_year": {
+      "type": ["integer", "null"]
+    },
+    "book_vehicle_categories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/category"
+      }
+    },
+    "isbn": {
+      "type": ["string", "null"]
+    },
+    "image_copyright": {
+      "type": ["string", "null"]
+    },
+    "country": {
+      "type": ["string", "null"]
+    },
+    "countries": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      }
+    },
+    "countries_manual": {
+      "type": ["boolean", "null"]
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "route_term": {
+      "enum": ["ROUTE", "TOUR", "ETAPPE"]
+    },
+    "article_number": {
+      "type": ["string", "null"]
+    },
+    "cover_image_url": {
+      "type": ["string", "null"]
+    },
+    "catalog_image_url": {
+      "type": ["string", "null"]
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": ["string", "null"]
+        },
+        "publisher": {
+          "type": ["string", "null"]
+        },
+        "website": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "price_eur": {
+          "type": ["number", "null"]
+        },
+        "free": {
+          "type": ["boolean", "null"]
+        }
+      }
+    },
+    "editorial": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "foreword": {
+          "type": ["string", "null"]
+        },
+        "imprint": {
+          "type": ["string", "null"]
+        },
+        "user_guide": {
+          "type": ["string", "null"]
+        },
+        "country_overview": {
+          "type": ["string", "null"]
+        },
+        "legal_and_wildcamping_rules": {
+          "type": ["string", "null"]
+        },
+        "emergency_contacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "extras": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/extra"
+      }
+    },
+    "sample_stage_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sample_stage_id": {
+      "type": ["string", "null"]
+    },
+    "text_image_files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    },
+    "special_topics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/topic"
+      }
+    }
+  },
+  "required": ["title"],
+  "$defs": {
+    "coordinates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "required": ["latitude", "longitude"]
+    },
+    "poi": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": ["string", "null"]
+        },
+        "number": {
+          "type": ["integer", "null"]
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "SIGHT",
+            "NATURE",
+            "PARKING",
+            "SUPPLY",
+            "MONEY",
+            "INTERNET",
+            "CAMP",
+            "WATER",
+            "VIEWPOINT",
+            "FUEL",
+            "GASTRONOMY",
+            "HAZARD",
+            "CHURCH",
+            "MOSQUE",
+            "MUSEUM",
+            "ACCOMMODATION",
+            "WINERY",
+            "INFO",
+            "TRANSPORT",
+            "CASTLE",
+            "MEMORIAL",
+            "WATERFALL",
+            "BRIDGE",
+            "CAVE"
+          ]
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinates"
+        }
+      },
+      "required": ["name", "category", "coordinates"]
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "filename": {
+          "type": ["string", "null"]
+        },
+        "caption": {
+          "type": ["string", "null"]
+        },
+        "author_credit": {
+          "type": ["string", "null"]
+        },
+        "alt_text": {
+          "type": ["string", "null"]
+        },
+        "in_gallery": {
+          "type": ["boolean", "null"]
+        },
+        "poi": {
+          "type": ["string", "null"]
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinates"
+        }
+      },
+      "required": ["url"]
+    },
+    "textImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "caption": {
+          "type": ["string", "null"]
+        },
+        "author_credit": {
+          "type": ["string", "null"]
+        },
+        "alt_text": {
+          "type": ["string", "null"]
+        },
+        "poi": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["url"]
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": ["string", "null"]
+        },
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": ["label", "value"]
+    },
+    "gpxFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "relative_path": {
+          "type": ["string", "null"]
+        },
+        "variant_name": {
+          "type": ["string", "null"]
+        },
+        "track_title": {
+          "type": ["string", "null"]
+        },
+        "track_country": {
+          "type": ["string", "null"]
+        },
+        "track_region": {
+          "type": ["string", "null"]
+        },
+        "is_primary": {
+          "type": ["boolean", "null"]
+        },
+        "role": {
+          "enum": ["APPROACH", "ALTERNATIVE", "HIKE"]
+        },
+        "story_text": {
+          "type": ["string", "null"]
+        },
+        "vehicle_category_text": {
+          "type": ["string", "null"]
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "distance_total_km": {
+              "type": ["number", "null"]
+            },
+            "distance_offroad_km": {
+              "type": ["number", "null"]
+            },
+            "duration_estimate_hours": {
+              "type": ["number", "null"]
+            },
+            "duration_estimate_max_hours": {
+              "type": ["number", "null"]
+            },
+            "elevation_gain_m": {
+              "type": ["number", "null"]
+            },
+            "elevation_loss_m": {
+              "type": ["number", "null"]
+            }
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        }
+      },
+      "required": ["filename"]
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "maxLengthMm": {
+          "type": ["number", "null"]
+        },
+        "maxWidthMm": {
+          "type": ["number", "null"]
+        },
+        "maxHeightMm": {
+          "type": ["number", "null"]
+        },
+        "maxWeightKg": {
+          "type": ["number", "null"]
+        },
+        "trailer": {
+          "type": ["boolean", "null"]
+        },
+        "requires4wd": {
+          "type": ["boolean", "null"]
+        },
+        "minClearanceMm": {
+          "type": ["number", "null"]
+        }
+      },
+      "required": ["id", "label"]
+    },
+    "extra": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "GUIDEBOOK"
+            },
+            "guidebookId": {
+              "type": "string"
+            }
+          },
+          "required": ["kind", "guidebookId"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "LINK"
+            },
+            "id": {
+              "type": ["string", "null"]
+            },
+            "label": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": ["string", "null"]
+            },
+            "url": {
+              "type": "string"
+            },
+            "imageUrl": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["kind", "label", "title", "url"]
+        }
+      ]
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": ["string", "null"]
+        },
+        "book_order": {
+          "type": ["integer", "null"]
+        },
+        "stage_number": {
+          "type": ["integer", "null"]
+        },
+        "display_number": {
+          "type": ["string", "null"]
+        },
+        "type": {
+          "enum": ["CITY_EXPERIENCE", "NATURE_PARK", "SCENIC_TRAIL", "AREA"]
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "subtitle": {
+          "type": ["string", "null"]
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "author_tips": {
+          "type": ["string", "null"]
+        },
+        "author_notice": {
+          "type": ["string", "null"]
+        },
+        "story_text": {
+          "type": ["string", "null"]
+        },
+        "track_display": {
+          "const": "MAIN_FIRST"
+        },
+        "header_image_url": {
+          "type": ["string", "null"]
+        },
+        "header_image_caption": {
+          "type": ["string", "null"]
+        },
+        "header_image_credit": {
+          "type": ["string", "null"]
+        },
+        "header_image_alt_text": {
+          "type": ["string", "null"]
+        },
+        "text_images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/textImage"
+          }
+        },
+        "vehicle_category_text": {
+          "type": ["string", "null"]
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "distance_total_km": {
+              "type": ["number", "null"]
+            },
+            "distance_offroad_km": {
+              "type": ["number", "null"]
+            },
+            "duration_estimate_hours": {
+              "type": ["number", "null"]
+            },
+            "elevation_gain_m": {
+              "type": ["number", "null"]
+            },
+            "elevation_loss_m": {
+              "type": ["number", "null"]
+            },
+            "elevation_lowest_m": {
+              "type": ["number", "null"]
+            },
+            "elevation_highest_m": {
+              "type": ["number", "null"]
+            },
+            "surface_description": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "gps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "start_point": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/coordinates"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "end_point": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/coordinates"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "gpx_files": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/gpxFile"
+              }
+            }
+          }
+        },
+        "pois": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poi"
+          }
+        },
+        "gallery": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/image"
+          }
+        },
+        "source_pages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": ["string", "null"]
+        },
+        "book_order": {
+          "type": ["integer", "null"]
+        },
+        "section": {
+          "enum": ["FRONT_MATTER", "BACK_MATTER"]
+        },
+        "after_stage_id": {
+          "type": ["string", "null"]
+        },
+        "slug": {
+          "type": ["string", "null"]
+        },
+        "associated_stage_numbers": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "subtitle": {
+          "type": ["string", "null"]
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "author_tips": {
+          "type": ["string", "null"]
+        },
+        "author_notice": {
+          "type": ["string", "null"]
+        },
+        "header_image_url": {
+          "type": ["string", "null"]
+        },
+        "header_image_caption": {
+          "type": ["string", "null"]
+        },
+        "header_image_credit": {
+          "type": ["string", "null"]
+        },
+        "header_image_alt_text": {
+          "type": ["string", "null"]
+        },
+        "text_images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/textImage"
+          }
+        },
+        "content_markdown": {
+          "type": ["string", "null"]
+        },
+        "source_pages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/image"
+          }
+        },
+        "pois": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poi"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trackbound.io/schemas/trackbound-zip/translations.schema.json",
+  "title": "translations.json",
+  "description": "Language versions of the book. Written by Trackbound only (rows are keyed by the original's hash); other writers leave it out.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "languages"],
+  "properties": {
+    "format": { "const": 1 },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["language", "status", "fullRunAt", "rows"],
+        "properties": {
+          "language": { "type": "string", "pattern": "^[a-z]{2}$" },
+          "status": { "type": "string" },
+          "fullRunAt": { "type": ["string", "null"] },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ref",
+                "field",
+                "text",
+                "approved",
+                "needsReview",
+                "origin",
+                "sourceHash"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["t"],
+                  "properties": {
+                    "t": {
+                      "enum": [
+                        "BOOK",
+                        "PAGE",
+                        "PAGE_TRACK",
+                        "TRACK",
+                        "POI",
+                        "IMAGE",
+                        "POINT"
+                      ]
+                    },
+                    "page": { "type": "string" },
+                    "i": { "type": "integer" },
+                    "p": { "type": "integer" }
+                  }
+                },
+                "field": { "type": "string" },
+                "text": { "type": "string" },
+                "approved": { "type": "boolean" },
+                "needsReview": { "type": "boolean" },
+                "origin": { "type": "string" },
+                "sourceHash": { "type": "string" },
+                "refFreeHash": { "type": "string" }
+              }
+            }
+          },
+          "glossary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source", "target"],
+              "properties": {
+                "source": { "type": "string" },
+                "target": { "type": "string" }
+              }
+            }
+          },
+          "cover": { "type": "string" }
+        }
+      }
+    }
+  }
+}
