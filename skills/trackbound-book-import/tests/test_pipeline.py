@@ -425,6 +425,19 @@ class SameAs(unittest.TestCase):
         self.assertIsNone(rows["b-route.gpx"]["same_as"])
 
 
+class MapHints(unittest.TestCase):
+    def test_signs_of_map_material(self):
+        from tbcore.text import map_hint
+        self.assertIn("OpenStreetMap", map_hint(["© OpenStreetMap contributors"]))
+        self.assertIn("freytag", map_hint(["Kartenausschnitt freytag & berndt"]))
+        self.assertTrue(map_hint(["Maßstab 1:50.000"]))
+        self.assertIn("1:50.000", map_hint(["1:50.000"]))
+        self.assertIn("Übersichtskarte", map_hint(["Übersichtskarte der Touren"]))
+        self.assertIn("4 labels", map_hint(["A", "B", "C", "D"], labels=4))
+        self.assertEqual(map_hint(["Blick vom Pass ins Tal"]), "")
+        self.assertEqual(map_hint(["Eintrittskarte und Kreditkarte nicht vergessen"]), "")
+
+
 class Helpers(unittest.TestCase):
     def test_numbers(self):
         self.assertEqual(parse_number("16,5"), 16.5)

@@ -88,3 +88,28 @@ def linkify_coords(escaped: str) -> str:
 def slugify(s: str) -> str:
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60] or "book"
+
+
+# signs that an image is map material: an attribution or a scale on it or in
+# its caption, or words naming a map (owner 2026-12-17: map excerpts of
+# publishers, Google or OSM-based maps need rights and a source)
+MAP_SOURCE = re.compile(
+    r"©\s*(open\s*street\s*map|osm\b|google|esri|mapbox|maptiler|tomtom|here\b|kompass|freytag)"
+    r"|openstreetmap|google\s*(maps|earth)|freytag|kompass[- ]?karte|reise know[- ]how|map data|kartendaten"
+    r"|ma(ß|ss)stab|\bscale\b|\b1\s*:\s*\d{2,3}[.\s]?\d{3}\b", re.I)
+MAP_WORDS = re.compile(r"\b(karte|landkarte|übersichtskarte|routenkarte|tourenkarte|straßenkarte|strassenkarte"
+                       r"|wanderkarte|regionskarte|lageplan|stadtplan|routenverlauf|map|route map|overview map)\b", re.I)
+
+
+def map_hint(texts, labels: int = 0) -> str:
+    """Why an image looks like map material, "" if it doesn't: an
+    attribution or scale in the given texts (labels on it, alt text,
+    caption, file name), a word naming a map, or 3+ labels lying on it."""
+    joined = " ".join(t for t in texts if t)
+    m = MAP_SOURCE.search(joined)
+    if m:
+        return f"map? ({m.group(0).strip()})"
+    if labels >= 3:
+        return f"map? ({labels} labels on it)"
+    m = MAP_WORDS.search(joined)
+    return f"map? ({m.group(0)})" if m else ""

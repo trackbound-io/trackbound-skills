@@ -88,7 +88,7 @@ def write_inventory(work: Path, source: dict, meta: dict, cover, chapters: list,
             imgs.setdefault(img["before_block"], []).append(img)
 
         def img_line(img):
-            hint = image_hint(img)
+            hint = "; ".join(h for h in (img.get("map_hint"), image_hint(img)) if h)
             return (f"- 🖼 `{img['id']}` {img['src'].split('/')[-1]} {img['width']}×{img['height']}"
                     + (f" alt=\"{img['alt']}\"" if img["alt"] else "") + (f" – {hint}" if hint else ""))
 

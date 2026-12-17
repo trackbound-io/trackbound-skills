@@ -16,7 +16,7 @@ from html.parser import HTMLParser
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
 
-from .text import COORD, clean_ws, coord_values, geo_link, linkify_coords
+from .text import COORD, clean_ws, coord_values, geo_link, linkify_coords, map_hint
 
 BLOCK_TAGS = {
     "p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "figcaption",
@@ -286,6 +286,12 @@ class Chapter:
         self.blocks, self.images = [], []
         body = next((n for n in doc.iter() if n.tag == "body"), doc)
         self._walk(body)
+        # a short block right after an image (its caption) may name a map
+        by_id = {b["id"]: b for b in self.blocks}
+        for img in self.images:
+            nxt = by_id.get(img["before_block"])
+            if not img["map_hint"] and nxt and len(nxt["text"].split()) <= 15:
+                img["map_hint"] = map_hint([nxt["text"]])
         # an image after the last block stands at the chapter's end
         for img in self.images:
             if img["before_block"] == f"{self.id}.b{len(self.blocks)}":
@@ -340,6 +346,7 @@ class Chapter:
             "bytes": len(data),
             "before_block": f"{self.id}.b{len(self.blocks)}",
             "in_block": block_id,
+            "map_hint": map_hint([node.attrs.get("alt") or "", posixpath.basename(path)]),
         })
 
     def _block_from_parts(self, node: Node, parts, list_id):

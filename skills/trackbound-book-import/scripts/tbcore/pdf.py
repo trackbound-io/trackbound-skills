@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from .text import clean_ws, linkify_coords
+from .text import clean_ws, linkify_coords, map_hint
 
 SHY = "­"
 BULLETS = ("•", "·", "▪", "■", "●", "◦", "–", "*")
@@ -546,11 +546,18 @@ class PdfBook:
                 for im in images:
                     after = next((b for b in page_blocks if b["_row"]["bbox"][1] >= im["bbox"][1] - 2), None)
                     idx = ch.blocks.index(after) if after else len(ch.blocks)
+                    # text lying on it (labels) - and the block below it, a caption
+                    ix0, iy0, ix1, iy1 = im["bbox"]
+                    on = [b["text"] for b in page_blocks
+                          if ix0 <= (b["_row"]["bbox"][0] + b["_row"]["bbox"][2]) / 2 <= ix1
+                          and iy0 <= (b["_row"]["bbox"][1] + b["_row"]["bbox"][3]) / 2 <= iy1]
+                    caption = [after["text"]] if after and len(after["text"].split()) <= 15 else []
                     ch.images.append({
                         "id": f"{ch.id}.i{len(ch.images)}", "src": im["src"], "alt": "",
                         "width": im["width"], "height": im["height"], "bytes": im["bytes"],
                         "before_block": f"{ch.id}.b{idx}" if idx < len(ch.blocks) else "pending",
                         "in_block": None, "page": pno + 1,
+                        "map_hint": map_hint(on + caption, labels=len(on)),
                     })
             # images after the chapter's last block
             for im in ch.images:

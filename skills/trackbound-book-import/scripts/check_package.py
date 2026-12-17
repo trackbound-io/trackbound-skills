@@ -199,6 +199,15 @@ def main():
             warnings.append(f"{len(unused)} Bilder weder verwendet noch in „skip_images“: "
                             + ", ".join(unused[:12]) + (" …" if len(unused) > 12 else ""))
 
+        # map material in the package: only with a source, and the author
+        # must hold the rights (publishers' maps, Google, OSM-based maps)
+        credits = build.get("image_credits", {})
+        maps = [f"{i} ({b.images[i]['map_hint']})" for i in credits
+                if i in b.images and b.images[i].get("map_hint") and not credits[i]]
+        if maps:
+            warnings.append("Bilder sehen nach Kartenmaterial aus und stehen ohne Quelle im Paket – weglassen "
+                            "(Trackbound zeichnet Karte und Höhenprofil selbst) oder mit Quelle (credit) aufnehmen, "
+                            "wenn der Autor die Rechte hat: " + ", ".join(maps[:10]) + (" …" if len(maps) > 10 else ""))
         if build.get("unused_tracks"):
             ut = build["unused_tracks"]
             warnings.append(f"{len(ut)} Track-Dateien weder zugeordnet noch in „unused_tracks“: "

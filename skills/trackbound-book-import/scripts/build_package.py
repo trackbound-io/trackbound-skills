@@ -266,6 +266,7 @@ class Builder:
                 raise MappingError(f"credit not in {im['credit_from']}")
             self.carry(im["credit_from"], credit)
         self.used_images.add(im["image"])
+        self.image_credits[im["image"]] = credit or ""
         return {"url": path, "filename": path.split("/")[-1], "caption": caption,
                 **({"author_credit": credit} if credit else {})}
 
@@ -441,7 +442,7 @@ class Builder:
         self.force_paragraph = set(bk.get("not_headings", []))
         self.premark(mapping)
         self.files, self.rendered, self.assigned = {}, set(), set()
-        self.used_images, self.book_poi_names = set(), []
+        self.used_images, self.book_poi_names, self.image_credits = set(), [], {}
         ids = [e["id"] for e in mapping["entries"]]
         dup = {i for i in ids if ids.count(i) > 1}
         if dup:
@@ -519,6 +520,7 @@ class Builder:
         cover = self.pack_image(bk["cover"], "") if bk.get("cover") else None
         if bk.get("cover"):
             self.used_images.add(bk["cover"])
+            self.image_credits.setdefault(bk["cover"], "")
         catalog = self.pack_image(bk["catalog"], "") if bk.get("catalog") else None
         if bk.get("catalog"):
             self.used_images.add(bk["catalog"])
@@ -578,7 +580,7 @@ class Builder:
             "zip": str(zpath.resolve()), "package": str(pkg.resolve()), "rendered": sorted(self.rendered),
             "used": sorted(self.used), "data": sorted(self.data), "partial": self.partial,
             "used_images": sorted(self.used_images), "book_poi_names": self.book_poi_names,
-            "unused_tracks": self.unused_tracks, "report": self.report,
+            "unused_tracks": self.unused_tracks, "image_credits": self.image_credits, "report": self.report,
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         return zpath
 

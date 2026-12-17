@@ -98,6 +98,7 @@ Find the pattern:
 - Where is the tour data block ("Start:", "Length:", "Time:")? Its lines become facts by themselves (`data` in the mapping guide).
 - Where does a route's own description start (often a heading such as "Route details")?
 - Which images are photos, which are route maps or elevation profiles? Trackbound draws maps and profiles itself, so leave those out.
+- **Map material:** images the inventory marks `map? (…)` carry an attribution or scale (© OpenStreetMap, Google, a publisher's map, "1:50.000") or many labels. Leave maps out – Trackbound draws its own map and elevation profile. Take one in only if the author confirms they hold the rights, and then with its source as `credit` (OSM-based maps need "© OpenStreetMap contributors"). The check warns about any such image without a source.
 - Which track file belongs to which route?
 
 Tell the author your plan in a few lines (entries, topics, what you leave out and why) and ask only what you can't decide from the book. Point out duplicates, e.g. the same track as GPX and KML: use one, list the other under `unused_tracks`. Lines in a KML (Google My Maps) may have been computed by Google; use them as tracks only if the author confirms they are their own.

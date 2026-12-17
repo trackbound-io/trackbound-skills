@@ -74,6 +74,7 @@ def make_book(path: Path):
     p.insert_image(pymupdf.Rect(60, 300, 400, 500), stream=png(340, 200))
     p.insert_text((100, 350), "Passo Grigio", fontsize=6, fontname="helv")
     p.insert_text((250, 420), "1.850 m", fontsize=6, fontname="helv")
+    p.insert_text((70, 490), "© OpenStreetMap contributors", fontsize=5, fontname="helv")
     lines(p, 60, 520, ["Blick vom Pass ins Tal"], size=9)
     # a table with ruling lines
     x0, y0, cw, rh = 60, 600, 160, 22
@@ -243,6 +244,10 @@ class PdfReading(unittest.TestCase):
     def test_text_hidden_behind_a_fill_is_marked(self):
         self.assertIn("hidden", self.find("Alte Vorlage")["marks"])
         self.assertNotIn("hidden", self.find("Neue Angabe")["marks"])
+
+    def test_map_material_is_hinted(self):
+        img = next(i for c in self.chapters for i in c.images if i["page"] == 2)
+        self.assertIn("OpenStreetMap", img["map_hint"])
 
     def test_a_scan_is_refused(self):
         from tbcore.pdf import PdfBook
