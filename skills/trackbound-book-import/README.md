@@ -13,7 +13,15 @@ Turns your own guidebook – an EPUB or a PDF plus your GPX/KML/KMZ tracks – i
 
 ## Install
 
-Copy the folder `trackbound-book-import` to where your agent looks for skills:
+With the [skills CLI](https://github.com/vercel-labs/skills) – it copies the skill into the skills folder of the agents you choose (Claude Code, Codex, Cursor, Gemini CLI …):
+
+```
+npx skills add https://github.com/trackbound-io/trackbound-skills --skill trackbound-book-import
+```
+
+Add `-g` to install it for all your projects instead of the current folder. The CLI only copies files; PyMuPDF for PDFs is installed by the agent on the first PDF run.
+
+Without the CLI, copy the folder `skills/trackbound-book-import` by hand:
 
 | Agent                                  | Folder                                                                                                                         |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |

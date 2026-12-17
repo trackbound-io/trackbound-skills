@@ -136,7 +136,7 @@ class PdfBook:
                         seen[key] += 1
         many = max(3, len(self.pages) // 4)
         # repeated, only a number, or a short line with the page number at
-        # its start or end ("Routen und Infos - Lagodekhi … 19")
+        # its start or end ("Routes and info - Chapter … | 19")
         number_rows = {(p, round(y)) for p, t, k, y in where if re.fullmatch(r"[0\s\-–|/]*", k)}
         out = {(p, t) for p, t, k, y in where
                if seen[k] >= many or re.fullmatch(r"[0\s\-–|/]*", k)
