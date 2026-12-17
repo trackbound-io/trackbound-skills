@@ -53,7 +53,7 @@ translations.json             Sprachversionen (nur Trackbound)
 
 ## Allgemeine Regeln
 
-- **Texte** sind HTML, wie der Editor sie speichert (`<p>`, `<h2>`, `<ul>`, `<a>`, `<strong>` …). Reiner Text geht auch, Absätze sind dann Leerzeilen. Der Import säubert jeden Text. `<img>` bleibt nur stehen, wenn sein Pfad in `text_image_files` steht.
+- **Texte** sind HTML, wie der Editor sie speichert (`<p>`, `<h2>`, `<ul>`, `<a>`, `<strong>` …). Reiner Text geht auch, Absätze sind dann Leerzeilen. Der Import säubert jeden Text. `<img>` bleibt nur stehen, wenn die Datei im Paket liegt (`text_image_files`) oder schon im Storage dieser Trackbound-Installation; Bilder von anderen Servern lässt er weg und nennt ihre Zahl im Bericht.
 - **`null`** gilt wie ein fehlendes Feld.
 - **Interne Links** in Texten:
   - `pageref:<eintrags-id>` → ein anderer Eintrag des Buchs, `pageref:<id>#<anker>` → eine Überschrift darin;
@@ -65,7 +65,7 @@ translations.json             Sprachversionen (nur Trackbound)
   - **Gestufte Bilder** von Trackbound heißen `<name>_l.webp` mit den Geschwistern `_m`, `_s` und optional `_xl`. Die Referenz zeigt immer auf `_l`.
   - Liegen `_m` und `_s` daneben, übernimmt der Import alle Stufen unverändert. Sonst skaliert er das Bild neu.
   - Gleiche Dateinamen bekommen im Export `_2`, `_3` … angehängt.
-  - Ein Bild, das sich beim Export nicht laden ließ, behält seine URL statt eines Paketpfads.
+  - Ein Bild, das sich beim Export nicht laden ließ, behält seine URL statt eines Paketpfads. Der Import übernimmt es nur, wenn die URL auf den eigenen Storage zeigt.
 - **GPX** werden über den Dateinamen zugeordnet (`gpxFile.filename`, ohne Ordner).
   - Der Export schreibt nur echte Trackpunkte. Kehren und Kriechstrecken berechnet Trackbound nach dem Import neu.
   - Fehlen Höhen, ergänzt der Import sie.
@@ -415,8 +415,8 @@ Der Import liest diese Schreibweisen älterer Pakete noch. Neue Writer verwenden
 
 ## Changelog
 
-| Version | Datum      | Änderung                                                                                                                                                                                                                               |
-| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.2     | 2026-12-17 | Import: Autorenname, Verlag, Website und `image_copyright` kommen aus dem Profil des importierenden Kontos; abweichende Werte im Paket nennt der Import-Bericht, sie bleiben nur, wenn das Profil keinen Wert hat. Felder unverändert. |
-| 1.1     | 2026-12-17 | Doku ergänzt: `stage.metrics.elevation_loss_m` (der Import las es schon); veraltete Track-Felder `metrics.surface_description` und Eintrags-`metrics.difficulty_grade` aufgeführt.                                                     |
-| 1.0     | 2026-12-17 | Erste dokumentierte Fassung: Stand aller bisherigen Exporte, dazu `META-INF/trackbound.json`. Import: `translations.json` und META-INF auch unter einem Ordner davor; Koordinaten auch als `{lat, lng}`.                               |
+| Version | Datum      | Änderung                                                                                                                                                                                                                                                                                                                                                 |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.2     | 2026-12-17 | Import: Autorenname, Verlag, Website und `image_copyright` kommen aus dem Profil des importierenden Kontos; abweichende Werte im Paket nennt der Import-Bericht, sie bleiben nur, wenn das Profil keinen Wert hat. Bilder (Texte, Bildpool, „Passend dazu“) nur aus dem Paket oder dem eigenen Storage, andere lässt der Import weg. Felder unverändert. |
+| 1.1     | 2026-12-17 | Doku ergänzt: `stage.metrics.elevation_loss_m` (der Import las es schon); veraltete Track-Felder `metrics.surface_description` und Eintrags-`metrics.difficulty_grade` aufgeführt.                                                                                                                                                                       |
+| 1.0     | 2026-12-17 | Erste dokumentierte Fassung: Stand aller bisherigen Exporte, dazu `META-INF/trackbound.json`. Import: `translations.json` und META-INF auch unter einem Ordner davor; Koordinaten auch als `{lat, lng}`.                                                                                                                                                 |
