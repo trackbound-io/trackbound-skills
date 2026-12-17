@@ -1,6 +1,6 @@
 # Trackbound-ZIP – Formatbeschreibung
 
-Aktuelle Version: **1.1**
+Aktuelle Version: **1.2**
 
 Ein Trackbound-ZIP enthält einen ganzen Reiseführer: Texte, Einträge, Punkte, Bilder, GPX-Tracks und optional Sprachversionen. Das Studio erzeugt es mit „Export & Import“ → „Exportieren“ und liest es mit „Importieren“ wieder ein. Andere Werkzeuge (Buch-Import aus EPUB/PDF, künftig Skills) bauen dasselbe Format, damit das Studio ihre Pakete importieren kann.
 
@@ -84,44 +84,44 @@ translations.json             Sprachversionen (nur Trackbound)
 
 ### `guidebook.json`
 
-| Feld                                    | Typ                           | Bedeutung / Import                                                                                                             |
-| --------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `schema_version`                        | string                        | Veraltet, immer `"1.0.0"`; wird nicht gelesen. Maßgeblich ist META-INF.                                                        |
-| `id`                                    | string                        | Id des exportierten Buchs; der Import vergibt eine neue                                                                        |
-| `title`                                 | string, **Pflicht**           | Titel (fehlt er: „Reiseführer“)                                                                                                |
-| `subtitle`                              | string                        | Untertitel / Kurzbeschreibung                                                                                                  |
-| `edition_year`                          | integer                       | Auflage (Jahr)                                                                                                                 |
-| `book_vehicle_categories`               | `category[]`                  | Fahrzeugkategorien des Buchs mit Grenzwerten                                                                                   |
-| `isbn`                                  | string                        | ISBN                                                                                                                           |
-| `image_copyright`                       | string                        | ©-Vermerk für neu hochgeladene Bilder                                                                                          |
-| `country`                               | string                        | Region/Land als Text                                                                                                           |
-| `countries`                             | string[] (ISO 3166-1 alpha-2) | Länder; sonst berechnet der Import sie aus den Tracks                                                                          |
-| `countries_manual`                      | boolean                       | `true` = Länder von Hand gesetzt, nicht neu berechnen                                                                          |
-| `language`                              | string (ISO 639-1)            | Sprache des Originaltexts                                                                                                      |
-| `route_term`                            | `ROUTE` \| `TOUR` \| `ETAPPE` | Wie das Buch seine Routen nennt                                                                                                |
-| `article_number`                        | string                        | Artikelnummer „GD-0001“; ein Re-Import desselben Autors bekommt sie zurück                                                     |
-| `cover_image_url`                       | Paketpfad                     | Titelbild (hochkant); fehlt es: Kopfbild des ersten Eintrags, sonst Platzhalter                                                |
-| `catalog_image_url`                     | Paketpfad                     | Katalogbild (quer)                                                                                                             |
-| `author`                                | Objekt                        | Autorenangaben                                                                                                                 |
-| `author.name`                           | string                        | Autorenname (wird Autor des Buchs, außer der Importierende wählt einen anderen)                                                |
-| `author.publisher`                      | string                        | Verlag                                                                                                                         |
-| `author.website`                        | string                        | Website                                                                                                                        |
-| `pricing`                               | Objekt                        | Preis                                                                                                                          |
-| `pricing.price_eur`                     | number                        | Preis in Euro (übernommen nur > 0)                                                                                             |
-| `pricing.free`                          | boolean                       | `true` = kostenlos                                                                                                             |
-| `editorial`                             | Objekt                        | Redaktionelle Texte; erzeugen Vorspann-Einträge, außer `special_topics` enthält schon einen mit derselben Id-Endung            |
-| `editorial.foreword`                    | string                        | Vorwort (Id-Endung `_foreword`)                                                                                                |
-| `editorial.imprint`                     | string                        | Impressum des Buchs                                                                                                            |
-| `editorial.user_guide`                  | string                        | Benutzerhinweise (`_user_guide`)                                                                                               |
-| `editorial.country_overview`            | string                        | Länderüberblick (`_country_overview`)                                                                                          |
-| `editorial.legal_and_wildcamping_rules` | string                        | Recht und Wildcampen (`_legal`)                                                                                                |
-| `editorial.emergency_contacts`          | string[]                      | Notfallkontakte, eine Zeile je Eintrag (`_emergency`)                                                                          |
-| `extras`                                | `extra[]`                     | „Passend dazu“                                                                                                                 |
-| `sample_stage_ids`                      | string[]                      | Ids (`stages[].id` oder `special_topics[].id`) der kostenlosen Leseproben                                                      |
-| `sample_stage_id`                       | string                        | Veraltet: erste Leseprobe, für ältere Importe; `sample_stage_ids` gewinnt                                                      |
-| `text_image_files`                      | Objekt string → string        | Bilder in Texten: Storage-Pfad im exportierten Buch → Paketpfad. Der Import lädt sie hoch und ersetzt die URLs in allen Texten |
-| `stages`                                | `stage[]`                     | Einträge mit Route, Stadt oder Gebiet, in Buchreihenfolge                                                                      |
-| `special_topics`                        | `topic[]`                     | Sonderthemen, Vor- und Nachspann                                                                                               |
+| Feld                                    | Typ                           | Bedeutung / Import                                                                                                                       |
+| --------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema_version`                        | string                        | Veraltet, immer `"1.0.0"`; wird nicht gelesen. Maßgeblich ist META-INF.                                                                  |
+| `id`                                    | string                        | Id des exportierten Buchs; der Import vergibt eine neue                                                                                  |
+| `title`                                 | string, **Pflicht**           | Titel (fehlt er: „Reiseführer“)                                                                                                          |
+| `subtitle`                              | string                        | Untertitel / Kurzbeschreibung                                                                                                            |
+| `edition_year`                          | integer                       | Auflage (Jahr)                                                                                                                           |
+| `book_vehicle_categories`               | `category[]`                  | Fahrzeugkategorien des Buchs mit Grenzwerten                                                                                             |
+| `isbn`                                  | string                        | ISBN                                                                                                                                     |
+| `image_copyright`                       | string                        | ©-Vermerk für neu hochgeladene Bilder; der Import nimmt den des Autorenprofils, der aus dem Paket bleibt nur, wenn das Profil keinen hat |
+| `country`                               | string                        | Region/Land als Text                                                                                                                     |
+| `countries`                             | string[] (ISO 3166-1 alpha-2) | Länder; sonst berechnet der Import sie aus den Tracks                                                                                    |
+| `countries_manual`                      | boolean                       | `true` = Länder von Hand gesetzt, nicht neu berechnen                                                                                    |
+| `language`                              | string (ISO 639-1)            | Sprache des Originaltexts                                                                                                                |
+| `route_term`                            | `ROUTE` \| `TOUR` \| `ETAPPE` | Wie das Buch seine Routen nennt                                                                                                          |
+| `article_number`                        | string                        | Artikelnummer „GD-0001“; ein Re-Import desselben Autors bekommt sie zurück                                                               |
+| `cover_image_url`                       | Paketpfad                     | Titelbild (hochkant); fehlt es: Kopfbild des ersten Eintrags, sonst Platzhalter                                                          |
+| `catalog_image_url`                     | Paketpfad                     | Katalogbild (quer)                                                                                                                       |
+| `author`                                | Objekt                        | Autorenangaben                                                                                                                           |
+| `author.name`                           | string                        | Autorenname; der Import nimmt den des Autorenprofils, der aus dem Paket bleibt nur, wenn das Profil keinen hat                           |
+| `author.publisher`                      | string                        | Verlag; wie `author.name`                                                                                                                |
+| `author.website`                        | string                        | Website; wie `author.name`                                                                                                               |
+| `pricing`                               | Objekt                        | Preis                                                                                                                                    |
+| `pricing.price_eur`                     | number                        | Preis in Euro (übernommen nur > 0)                                                                                                       |
+| `pricing.free`                          | boolean                       | `true` = kostenlos                                                                                                                       |
+| `editorial`                             | Objekt                        | Redaktionelle Texte; erzeugen Vorspann-Einträge, außer `special_topics` enthält schon einen mit derselben Id-Endung                      |
+| `editorial.foreword`                    | string                        | Vorwort (Id-Endung `_foreword`)                                                                                                          |
+| `editorial.imprint`                     | string                        | Impressum des Buchs                                                                                                                      |
+| `editorial.user_guide`                  | string                        | Benutzerhinweise (`_user_guide`)                                                                                                         |
+| `editorial.country_overview`            | string                        | Länderüberblick (`_country_overview`)                                                                                                    |
+| `editorial.legal_and_wildcamping_rules` | string                        | Recht und Wildcampen (`_legal`)                                                                                                          |
+| `editorial.emergency_contacts`          | string[]                      | Notfallkontakte, eine Zeile je Eintrag (`_emergency`)                                                                                    |
+| `extras`                                | `extra[]`                     | „Passend dazu“                                                                                                                           |
+| `sample_stage_ids`                      | string[]                      | Ids (`stages[].id` oder `special_topics[].id`) der kostenlosen Leseproben                                                                |
+| `sample_stage_id`                       | string                        | Veraltet: erste Leseprobe, für ältere Importe; `sample_stage_ids` gewinnt                                                                |
+| `text_image_files`                      | Objekt string → string        | Bilder in Texten: Storage-Pfad im exportierten Buch → Paketpfad. Der Import lädt sie hoch und ersetzt die URLs in allen Texten           |
+| `stages`                                | `stage[]`                     | Einträge mit Route, Stadt oder Gebiet, in Buchreihenfolge                                                                                |
+| `special_topics`                        | `topic[]`                     | Sonderthemen, Vor- und Nachspann                                                                                                         |
 
 **Reihenfolge im Buch:** Haben alle `stages` und `special_topics` ein `book_order`, gilt es. Sonst stehen die `stages` in ihrer Reihenfolge. Ein Thema steht dann hinter `after_stage_id`, ersatzweise nach `source_pages`, sonst am Ende.
 
@@ -415,7 +415,8 @@ Der Import liest diese Schreibweisen älterer Pakete noch. Neue Writer verwenden
 
 ## Changelog
 
-| Version | Datum      | Änderung                                                                                                                                                                                                 |
-| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1     | 2026-12-17 | Doku ergänzt: `stage.metrics.elevation_loss_m` (der Import las es schon); veraltete Track-Felder `metrics.surface_description` und Eintrags-`metrics.difficulty_grade` aufgeführt.                       |
-| 1.0     | 2026-12-17 | Erste dokumentierte Fassung: Stand aller bisherigen Exporte, dazu `META-INF/trackbound.json`. Import: `translations.json` und META-INF auch unter einem Ordner davor; Koordinaten auch als `{lat, lng}`. |
+| Version | Datum      | Änderung                                                                                                                                                                                                                               |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.2     | 2026-12-17 | Import: Autorenname, Verlag, Website und `image_copyright` kommen aus dem Profil des importierenden Kontos; abweichende Werte im Paket nennt der Import-Bericht, sie bleiben nur, wenn das Profil keinen Wert hat. Felder unverändert. |
+| 1.1     | 2026-12-17 | Doku ergänzt: `stage.metrics.elevation_loss_m` (der Import las es schon); veraltete Track-Felder `metrics.surface_description` und Eintrags-`metrics.difficulty_grade` aufgeführt.                                                     |
+| 1.0     | 2026-12-17 | Erste dokumentierte Fassung: Stand aller bisherigen Exporte, dazu `META-INF/trackbound.json`. Import: `translations.json` und META-INF auch unter einem Ordner davor; Koordinaten auch als `{lat, lng}`.                               |
